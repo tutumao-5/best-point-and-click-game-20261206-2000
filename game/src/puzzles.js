@@ -10,6 +10,7 @@
 import { sfx } from './audio.js';
 import { ITEMS, KEEPER_LINES, LOOK_LINES, WIN_LINES } from './story.js';
 import { SCENES, SCREENS, giveItem, takeItem, say, note, keeperStage } from './state.js';
+import { tryBoathouseArrival, pourHallOil, pourSpareOil, flareBonus } from './boathousePuzzles.js';
 
 /** Pick something up: set its flag, put it in the inventory, say so. */
 function pickUp(state, flag, itemId, line) {
@@ -23,7 +24,7 @@ function pickUp(state, flag, itemId, line) {
 function lightTheLamp(state) {
   state.flags.lampLit = true;
   state.screen = SCREENS.WIN;
-  state.score = 500 + Math.round(state.timeLeft) * 10;
+  state.score = 500 + Math.round(state.timeLeft) * 10 + flareBonus(state);
   sfx.strike();
   sfx.win();
   for (const line of WIN_LINES) say(state, line.speaker, [line.text]);
@@ -72,15 +73,13 @@ const USES = {
     },
   },
   lamp: {
+    // The hall oil can only fills the tank halfway; the spare flask from
+    // the boathouse finishes the job, in either order (see boathousePuzzles).
     oil(state) {
-      if (state.flags.lampOiled) {
-        say(state, 'Wren', ['The lamp is already full of oil.']);
-        return;
-      }
-      state.flags.lampOiled = true;
-      takeItem(state, 'oil');
-      sfx.pour();
-      say(state, 'Narrator', ['You pour the oil in. The wick drinks it up, dark and ready.']);
+      pourHallOil(state);
+    },
+    spareOil(state) {
+      pourSpareOil(state);
     },
     matches(state) {
       if (!state.flags.lampOiled) {
@@ -89,6 +88,9 @@ const USES = {
       } else if (!state.flags.lensClean) {
         sfx.wrong();
         say(state, 'Wren', ['The lamp would light, but the beam would be too dim through the soot. Clean the lens first.']);
+      } else if (!state.flags.signalLit) {
+        sfx.wrong();
+        say(state, 'Wren', ['Not yet — the ship needs a light while I climb. Fire the signal flare at the old lantern post on the cliff first.']);
       } else {
         lightTheLamp(state);
       }
@@ -196,9 +198,12 @@ const PLAIN = {
   lamp(state) {
     const f = state.flags;
     if (f.lampLit) say(state, 'Wren', ['She burns bright and steady.']);
+    else if (!f.lampOiled && f.lampHalf) say(state, 'Wren', ['The lamp is only half full of oil. It needs the spare flask from the boathouse chest.']);
+    else if (!f.lampOiled && f.sparePoured) say(state, 'Wren', ['The spare flask is in, but the tank still wants the oil can from the hall shelf.']);
     else if (!f.lampOiled) say(state, 'Wren', ['The lamp is dark and dry. It needs oil before any match will do.']);
     else if (!f.lensClean) say(state, 'Wren', ['The lamp is oiled, but the lens above it is still grey with soot.']);
-    else say(state, 'Wren', ['Oil in, lens clean. One match — that is all it needs now.']);
+    else if (!f.signalLit) say(state, 'Wren', ['Oil in, lens clean. But the ship needs a light first — the signal flare, at the lantern post on the cliff.']);
+    else say(state, 'Wren', ['Oil in, lens clean, flare fired. One match — that is all it needs now.']);
   },
   logbook(state) {
     state.flags.logRead = true;
@@ -219,6 +224,9 @@ const PLAIN = {
 /** Run the arrival action after Wren walks to a hotspot. */
 export function resolveArrival(state, action) {
   if (!action || action.kind !== 'hotspot') return;
+  // The boathouse answers its own hotspots (and the flare on the cliff
+  // post); anything it does not know falls through to the tables below.
+  if (tryBoathouseArrival(state, action)) return;
   const id = action.id;
   const item = action.item ?? null; // item armed when the hotspot was clicked
 

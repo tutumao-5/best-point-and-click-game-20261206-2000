@@ -55,6 +55,31 @@ export function stageShot(name, state) {
     state.timeLeft = 214;
     return true;
   }
+  if (name === 'boathouse') {
+    // The boathouse, mid-chain: the net pulled aside, the rope and the
+    // chest key in hand, Old Tomas mid-sentence — the fourth scene, and
+    // an inventory strip with two new objects in it.
+    state.screen = SCREENS.PLAY;
+    state.scene = SCENES.BOATHOUSE;
+    state.x = 470;
+    state.y = 596;
+    state.facing = -1;
+    state.flags.fishTaken = true;
+    state.flags.gullFed = true;
+    state.flags.keyTaken = true;
+    state.flags.doorUnlocked = true;
+    state.flags.matchesTaken = true;
+    state.flags.oilTaken = true;
+    state.flags.keeperMet = true;
+    state.flags.tomasMet = true;
+    state.flags.netCleared = true;
+    state.flags.ropeTaken = true;
+    state.flags.chestKeyTaken = true;
+    giveItem(state, 'rope');
+    giveItem(state, 'chestKey');
+    say(state, 'Old Tomas', ['Spare oil? Aye, there is a flask in my sea chest. But the key hangs behind that cursed net — and the oar still wants lashing.']);
+    return true;
+  }
   if (name === 'end') {
     // The lamp is lit, the ship is turning away.
     state.screen = SCREENS.WIN;

@@ -2,6 +2,10 @@
 // Puzzles are solved from the story, not by combining everything with
 // everything: the gull wants the fish, the door wants the key, the beam wants
 // the crowbar, the lamp wants oil, a clean lens, and a match — in that order.
+// The boathouse, down the stone steps, holds the rest of the night: the
+// spare oil the lamp is thirsty for, and the flare the ship needs to see.
+
+import { BOATHOUSE_ITEMS, BOATHOUSE_HOTSPOTS, BOATHOUSE_ENTRY, BOATHOUSE_NAME } from './boathouseStory.js';
 
 export const ITEMS = {
   fish: { name: 'Smoked Fish', blurb: 'Still warm from the smokehouse. The gull can smell it from here.' },
@@ -10,6 +14,7 @@ export const ITEMS = {
   oil: { name: 'Oil Can', blurb: 'Lamp oil, half full. Enough for one long night.' },
   rag: { name: 'Clean Rag', blurb: 'Keeper Bram keeps it by the door for the lens.' },
   crowbar: { name: 'Crowbar', blurb: 'Short, iron, stubborn. Made for beams that fell in a gale.' },
+  ...BOATHOUSE_ITEMS,
 };
 
 // A hotspot is { id, rect:[x,y,w,h], verb, when(state) } — `when` hides it
@@ -22,6 +27,7 @@ export const HOTSPOTS = {
     { id: 'door', rect: [842, 296, 136, 264], verb: 'Open the lighthouse door', when: () => true },
     { id: 'notice', rect: [616, 372, 96, 118], verb: 'Read the notice board', when: () => true },
     { id: 'post', rect: [1082, 396, 72, 158], verb: 'Look at the broken lantern post', when: () => true },
+    BOATHOUSE_ENTRY,
   ],
   hall: [
     { id: 'keeper', rect: [268, 372, 118, 218], verb: 'Talk to Keeper Bram', when: () => true },
@@ -40,6 +46,7 @@ export const HOTSPOTS = {
     { id: 'window', rect: [146, 216, 136, 168], verb: 'Look out at the storm', when: () => true },
     { id: 'stairsDown', rect: [38, 498, 84, 112], verb: 'Go back downstairs', when: () => true },
   ],
+  boathouse: BOATHOUSE_HOTSPOTS,
 };
 
 export function visibleHotspots(state) {
@@ -50,6 +57,7 @@ export const SCENE_NAMES = {
   cliff: 'The Cliff Path',
   hall: 'The Lighthouse Hall',
   lamp: 'The Lamp Room',
+  boathouse: BOATHOUSE_NAME,
 };
 
 export const OBJECTIVE = 'Relight the lamp before the ship reaches the rocks.';

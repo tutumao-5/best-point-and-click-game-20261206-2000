@@ -10,6 +10,7 @@ import { currentLine } from './dialogue.js';
 import { slotRect } from './input.js';
 import { drawWren, drawItemIcon } from './actors.js';
 import { paintCliff, paintHall, paintLamp, drawSea, drawRain, roundRectPath } from './scenes.js';
+import { paintBoathouse } from './boathouse.js';
 
 const P = PALETTE;
 const SERIF = 'Georgia, serif';
@@ -271,6 +272,7 @@ export function createRenderer(canvas) {
       }
       if (state.scene === 'cliff') paintCliff(ctx, state, t);
       else if (state.scene === 'hall') paintHall(ctx, state, t);
+      else if (state.scene === 'boathouse') paintBoathouse(ctx, state, t);
       else paintLamp(ctx, state, t);
 
       paintHotspots(ctx, state, input, t);

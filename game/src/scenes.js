@@ -292,6 +292,15 @@ export function paintCliff(ctx, state, t) {
     drawItemIcon(ctx, 'key', 418, 540, 62);
     ctx.globalAlpha = 1;
   }
+  // stone steps cut into the rock, down to the boathouse below
+  ctx.fillStyle = '#3c414d';
+  for (let i = 0; i < 4; i++) {
+    ctx.fillRect(44 + i * 8, 600 - i * 4 - 18, 92 - i * 16, 18);
+  }
+  ctx.fillStyle = '#565d6b';
+  ctx.fillRect(48, 528, 76, 8);
+  ctx.fillRect(56, 546, 68, 8);
+  ctx.fillRect(64, 564, 60, 8);
   drawRain(ctx, t, state.timeLeft < 60);
 }
 

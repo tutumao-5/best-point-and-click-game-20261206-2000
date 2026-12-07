@@ -3,7 +3,7 @@
 import { STORM_SECONDS } from './config.js';
 
 export const SCREENS = { TITLE: 'title', PLAY: 'play', WIN: 'win', LOSE: 'lose' };
-export const SCENES = { CLIFF: 'cliff', HALL: 'hall', LAMP: 'lamp' };
+export const SCENES = { CLIFF: 'cliff', HALL: 'hall', LAMP: 'lamp', BOATHOUSE: 'boathouse' };
 
 export function createState() {
   return {
@@ -36,6 +36,18 @@ export function createState() {
       noteRead: false,
       logRead: false,
       shipSeen: false,
+      // the boathouse, down the stone steps from the cliff
+      tomasMet: false,
+      netCleared: false,
+      ropeTaken: false,
+      boatLashed: false,
+      chestKeyTaken: false,
+      chestOpened: false,
+      spareOilTaken: false,
+      flareTaken: false,
+      signalLit: false,
+      lampHalf: false,
+      sparePoured: false,
     },
     dialogue: [], // queued {speaker, text}; the first is on screen
     message: '', // one-line floating note (wrong use, hints); '' hides it

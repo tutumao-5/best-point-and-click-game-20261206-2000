@@ -29,10 +29,17 @@ desktop Chrome. Click to begin.
 - **The puzzle chain, in story order:** feed the smoked fish to the gull to
   get the brass key → unlock the lighthouse door → take matches, oil and the
   rag in the hall, and the crowbar from the toolbox → pry the fallen beam off
-  the stairs → oil the lamp, wipe the great lens clean, then strike a match.
+  the stairs → down the stone steps to the boathouse: pull the net aside for
+  the sea-chest key, open the chest for the spare oil flask, lash the
+  rowboat's loose oar with the tarred rope, and take the signal flare from
+  the stern locker → fire the flare at the old lantern post on the cliff →
+  oil the lamp (the hall can only fills it halfway — the spare flask
+  finishes it), wipe the great lens clean, then strike a match.
   A dry wick or a sooty lens will only waste your time.
 - **Keeper Bram remembers you:** his greeting changes as you find the key,
   take the oil, clear the beam — and again when the light comes on.
+- **Old Tomas remembers you too:** his greeting changes as you clear the
+  net, take the rope, lash the oar — and again when the light comes on.
 - **The fail state is real:** when the storm clock runs out, the ship is
   lost. Click to try again.
 - **Score:** 500 points for the light, plus 10 for every second left on the
@@ -42,6 +49,9 @@ desktop Chrome. Click to begin.
 
 - `game/index.html` — the page, nothing else
 - `game/src/main.js` — boot, the one loop, the four screens
+- `game/src/boathouse.js` — the fourth scene: the boathouse, Old Tomas, the rowboat and the sea chest
+- `game/src/boathouseStory.js` — the boathouse's hotspots, items and Tomas's lines
+- `game/src/boathousePuzzles.js` — the boathouse's puzzles, and the lamp's oil (half hall, half spare flask)
 - `game/src/config.js` — screen size, storm timer, walk speed, palette
 - `game/src/story.js` — items, hotspots, and every line of dialogue
 - `game/src/state.js` — the whole game in one plain object
