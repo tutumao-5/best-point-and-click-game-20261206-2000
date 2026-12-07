@@ -1,18 +1,21 @@
-// The Last Lighthouse — input: mouse and keyboard. Click a hotspot and Wren
-// walks there first; click an inventory item to arm it, then a hotspot to
-// use it there. The cursor says what will answer back before you click.
-import { VIEW_W, VIEW_H, INV_H } from './config.js';
+// The Last Lighthouse — input: mouse and keyboard. Click a hotspot and
+// Wren walks there first; click an inventory item to arm it, then click a
+// hotspot to use it there. The cursor says what will answer back before
+// you click, and the tooltip in render.js names it.
+import { VIEW_W, VIEW_H, INV_H, GROUND_Y } from './config.js';
 import { visibleHotspots } from './story.js';
 import { dialogueOpen, advanceDialogue } from './dialogue.js';
 import { startWalk } from './walk.js';
 import { ensureAudio, toggleMute } from './audio.js';
 
+// The inventory strip: slots start at the left, 62px squares, 10px apart.
 export const SLOT = { x: 16, y: VIEW_H - INV_H + 8, size: 62, gap: 10 };
 
 export function slotRect(index) {
   return { x: SLOT.x + index * (SLOT.size + SLOT.gap), y: SLOT.y, w: SLOT.size, h: SLOT.size };
 }
 
+/** The inventory item under a logical point, or null. */
 export function inventorySlotAt(state, x, y) {
   for (let i = 0; i < state.inventory.length; i++) {
     const r = slotRect(i);
@@ -21,6 +24,7 @@ export function inventorySlotAt(state, x, y) {
   return null;
 }
 
+/** The topmost visible hotspot under a logical point, or null. */
 export function hotspotAt(state, x, y) {
   const list = visibleHotspots(state);
   for (let i = list.length - 1; i >= 0; i--) {
@@ -34,19 +38,29 @@ function inRect(x, y, rect) {
   return x >= rect[0] && x <= rect[0] + rect[2] && y >= rect[1] && y <= rect[1] + rect[3];
 }
 
+/** Where Wren stands to use a hotspot: beside it on the ground, never
+ *  inside it. */
+function standBeside(hotspot) {
+  const [hx, , hw] = hotspot.rect;
+  const left = hx - 60;
+  const standX = left >= 60 ? left : hx + hw + 60;
+  return Math.max(40, Math.min(VIEW_W - 40, standX));
+}
+
 /**
  * actions: { startGame(), retry(), toTitle() } — the screen changes input
  * cannot make on its own. Everything else (walk, use, talk) lives here.
  */
 export function createInput(canvas, state, actions) {
   const input = {
-    hover: null, // {kind:'hotspot', hotspot} | {kind:'item', id} | null
+    hover: null, // {kind:'hotspot', hotspot} | {kind:'item', id} | {kind:'dialogue'} | null
     mouse: { x: VIEW_W / 2, y: VIEW_H / 2 },
     scale: 1,
     ox: 0,
     oy: 0,
   };
 
+  /** Client pixels -> the game's 1280x720 logical coordinates. */
   function toLogical(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     return {
@@ -68,7 +82,7 @@ export function createInput(canvas, state, actions) {
     input.mouse = p;
     if (state.screen !== 'play') {
       input.hover = null;
-      canvas.style.cursor = state.screen === 'title' ? 'pointer' : 'pointer';
+      canvas.style.cursor = 'pointer';
       return;
     }
     if (dialogueOpen(state)) {
@@ -119,18 +133,20 @@ export function createInput(canvas, state, actions) {
     }
 
     // A hotspot: walk to its side on the ground, then do its thing (with
-    // the armed item, if any). Standing beside it, never inside it.
+    // the armed item, if any).
     const hotspot = hotspotAt(state, p.x, p.y);
     if (hotspot) {
-      const [hx, hy, hw, hh] = hotspot.rect;
-      const standX = hx - 60 >= 60 ? hx - 60 : hx + hw + 60;
-      startWalk(state, Math.max(40, Math.min(VIEW_W - 40, standX)), 596, { kind: 'hotspot', id: hotspot.id, item: state.selectedItem });
+      startWalk(state, standBeside(hotspot), GROUND_Y, {
+        kind: 'hotspot',
+        id: hotspot.id,
+        item: state.selectedItem,
+      });
       return;
     }
 
     // Bare ground: just walk there.
     if (p.y > 120 && p.y < VIEW_H - INV_H) {
-      startWalk(state, Math.max(40, Math.min(VIEW_W - 40, p.x)), 596, null);
+      startWalk(state, Math.max(40, Math.min(VIEW_W - 40, p.x)), GROUND_Y, null);
     }
   }
 

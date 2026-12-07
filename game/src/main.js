@@ -6,16 +6,14 @@
 // ?shot=title|play|puzzle|end stages that scene instead of running the loop,
 // paints it twice and sets window.__shotReady for a screenshot.
 import { VIEW_W, VIEW_H, STORM_SECONDS, TITLE } from './config.js';
-import { createState, resetRun, SCREENS } from './state.js';
+import { createState, resetRun, SCREENS, say } from './state.js';
 import { createRenderer } from './render.js';
-import { createInput } from './input.js';
+import { createInput, slotRect } from './input.js';
 import { stepWalk } from './walk.js';
 import { resolveArrival, loseGame } from './puzzles.js';
 import { INTRO_LINES, visibleHotspots } from './story.js';
-import { say } from './state.js';
 import { ensureAudio, sfx } from './audio.js';
 import { stageShot } from './shots.js';
-import { slotRect } from './input.js';
 
 const BEST_KEY = 'last-lighthouse-best';
 
@@ -27,6 +25,7 @@ const status = document.getElementById('status');
 const state = createState();
 const renderer = createRenderer(canvas);
 
+/** Best score, kept in localStorage; 0 when storage is off. */
 function readBest() {
   try {
     return Number.parseInt(window.localStorage.getItem(BEST_KEY) ?? '0', 10) || 0;
@@ -79,6 +78,7 @@ function announce(message) {
   status.textContent = message;
 }
 
+/** Begin a fresh run from the title screen. */
 function startGame() {
   resetRun(state);
   state.best = readBest();
@@ -96,6 +96,7 @@ function retry() {
   startGame();
 }
 
+/** Stage one fixed scene and paint it twice, for a screenshot. */
 function runShot(name) {
   const staged = stageShot(name, state);
   if (!staged) {
@@ -104,7 +105,7 @@ function runShot(name) {
   }
   let painted = 0;
   function paint() {
-    renderer.draw(state, { hover: null, mouse: { x: 640, y: 360 } });
+    renderer.draw(state, { hover: null, mouse: { x: VIEW_W / 2, y: VIEW_H / 2 } });
     painted += 1;
     if (painted < 2) requestAnimationFrame(paint);
     else {
@@ -115,8 +116,13 @@ function runShot(name) {
   requestAnimationFrame(paint);
 }
 
+/** The live game: one frame at a time, forever. */
 function runGame() {
-  const input = createInput(canvas, state, { startGame, retry, toTitle: () => { state.screen = SCREENS.TITLE; } });
+  const input = createInput(canvas, state, {
+    startGame,
+    retry,
+    toTitle: () => { state.screen = SCREENS.TITLE; },
+  });
 
   function frame(nowMs) {
     requestAnimationFrame(frame);
