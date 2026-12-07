@@ -5,6 +5,9 @@
 import { VIEW_W, VIEW_H, INV_H, GROUND_Y } from './config.js';
 import { visibleHotspots } from './story.js';
 import { dialogueOpen, advanceDialogue } from './dialogue.js';
+import { hasItem } from './state.js';
+import { journalClick, openJournal } from './journal.js';
+import { morseClick } from './morse.js';
 import { startWalk } from './walk.js';
 import { ensureAudio, toggleMute } from './audio.js';
 
@@ -119,15 +122,30 @@ export function createInput(canvas, state, actions) {
     }
     if (state.screen !== 'play') return;
 
+    // An open book or the signal lamp eats the click, nothing else moves.
+    if (state.flags.journalOpen) {
+      journalClick(state, p.x, p.y);
+      return;
+    }
+    if (state.flags.morseOpen) {
+      morseClick(state, p.x, p.y);
+      return;
+    }
+
     // A line of dialogue eats the click and advances, nothing else moves.
     if (dialogueOpen(state)) {
       advanceDialogue(state);
       return;
     }
 
-    // Inventory: arm an item, or put it back down.
+    // Inventory: arm an item, or put it back down. The logbook opens
+    // instead of arming — it is read, not used on the world.
     const item = inventorySlotAt(state, p.x, p.y);
     if (item) {
+      if (item === 'logbook') {
+        openJournal(state);
+        return;
+      }
       state.selectedItem = state.selectedItem === item ? null : item;
       return;
     }
@@ -156,7 +174,14 @@ export function createInput(canvas, state, actions) {
       state.muted = toggleMute();
     } else if (event.key === 'Escape') {
       state.selectedItem = null;
+      state.flags.journalOpen = false;
+      state.flags.morseOpen = false;
       if (dialogueOpen(state)) advanceDialogue(state);
+    } else if (event.key === 'j' || event.key === 'J') {
+      if (state.screen === 'play' && hasItem(state, 'logbook')) {
+        if (state.flags.journalOpen) state.flags.journalOpen = false;
+        else openJournal(state);
+      }
     } else if (event.key === ' ' || event.key === 'Enter') {
       ensureAudio();
       if (state.screen === 'title') actions.startGame();

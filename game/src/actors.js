@@ -6,6 +6,7 @@
 // All drawing is plain canvas calls: no images, no fonts, no network.
 import { PALETTE } from './config.js';
 import { drawBoathouseItemIcon } from './boathouse.js';
+import { drawChapelItemIcon } from './chapel.js';
 
 const P = PALETTE;
 
@@ -184,7 +185,7 @@ export function drawItemIcon(ctx, id, x, y, size) {
   else if (id === 'oil') drawOilIcon(ctx);
   else if (id === 'rag') drawRagIcon(ctx);
   else if (id === 'crowbar') drawCrowbarIcon(ctx);
-  else drawBoathouseItemIcon(ctx, id, 0, 0, 62);
+  else if (!drawChapelItemIcon(ctx, id, 0, 0, 62)) drawBoathouseItemIcon(ctx, id, 0, 0, 62);
   ctx.restore();
 }
 

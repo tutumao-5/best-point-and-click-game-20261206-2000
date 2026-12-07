@@ -3,7 +3,7 @@
 import { STORM_SECONDS } from './config.js';
 
 export const SCREENS = { TITLE: 'title', PLAY: 'play', WIN: 'win', LOSE: 'lose' };
-export const SCENES = { CLIFF: 'cliff', HALL: 'hall', LAMP: 'lamp', BOATHOUSE: 'boathouse' };
+export const SCENES = { CLIFF: 'cliff', HALL: 'hall', LAMP: 'lamp', BOATHOUSE: 'boathouse', CHAPEL: 'chapel' };
 
 export function createState() {
   return {
@@ -48,6 +48,23 @@ export function createState() {
       signalLit: false,
       lampHalf: false,
       sparePoured: false,
+      // the chapel, up the stone steps: Maren, the bell, the logbook
+      marenMet: false,
+      bellRings: 0,
+      bellSwing: -10,
+      chapelKeyTaken: false,
+      chapelChestOpened: false,
+      logbookTaken: false,
+      logbookRead: false,
+      mirrorTaken: false,
+      mirrorPolished: false,
+      // the signal: flashed from the lit lamp, SAFE in Morse
+      signalSent: false,
+      morseOpen: false,
+      morseTapped: '',
+      morseFlash: -10,
+      journalOpen: false,
+      journalPage: 0,
     },
     dialogue: [], // queued {speaker, text}; the first is on screen
     message: '', // one-line floating note (wrong use, hints); '' hides it

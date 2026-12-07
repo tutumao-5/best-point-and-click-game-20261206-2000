@@ -80,6 +80,37 @@ export function stageShot(name, state) {
     say(state, 'Old Tomas', ['Spare oil? Aye, there is a flask in my sea chest. But the key hangs behind that cursed net — and the oar still wants lashing.']);
     return true;
   }
+  if (name === 'chapel') {
+    // The chapel, mid-chain: the bell rung three times, the logbook and
+    // the signal mirror in hand, Old Maren mid-sentence — the fifth
+    // scene, and an inventory strip with two new objects in it.
+    state.screen = SCREENS.PLAY;
+    state.scene = SCENES.CHAPEL;
+    state.x = 470;
+    state.y = 596;
+    state.facing = -1;
+    state.flags.fishTaken = true;
+    state.flags.gullFed = true;
+    state.flags.keyTaken = true;
+    state.flags.doorUnlocked = true;
+    state.flags.matchesTaken = true;
+    state.flags.oilTaken = true;
+    state.flags.keeperMet = true;
+    state.flags.tomasMet = true;
+    state.flags.netCleared = true;
+    state.flags.ropeTaken = true;
+    state.flags.chestKeyTaken = true;
+    state.flags.marenMet = true;
+    state.flags.bellRings = 3;
+    state.flags.chapelKeyTaken = true;
+    state.flags.chapelChestOpened = true;
+    state.flags.logbookTaken = true;
+    state.flags.logbookRead = true;
+    giveItem(state, 'logbook');
+    giveItem(state, 'mirror');
+    say(state, 'Maren', ['Three rings for a ship in trouble — my husband’s rule, love. His logbook holds the signal. Read it, then light the lamp and flash her SAFE.']);
+    return true;
+  }
   if (name === 'end') {
     // The lamp is lit, the ship is turning away.
     state.screen = SCREENS.WIN;

@@ -11,6 +11,9 @@ import { slotRect } from './input.js';
 import { drawWren, drawItemIcon } from './actors.js';
 import { paintCliff, paintHall, paintLamp, drawSea, drawRain, roundRectPath } from './scenes.js';
 import { paintBoathouse } from './boathouse.js';
+import { paintChapel } from './chapel.js';
+import { paintJournal } from './journal.js';
+import { paintMorse } from './morse.js';
 
 const P = PALETTE;
 const SERIF = 'Georgia, serif';
@@ -273,6 +276,7 @@ export function createRenderer(canvas) {
       if (state.scene === 'cliff') paintCliff(ctx, state, t);
       else if (state.scene === 'hall') paintHall(ctx, state, t);
       else if (state.scene === 'boathouse') paintBoathouse(ctx, state, t);
+      else if (state.scene === 'chapel') paintChapel(ctx, state, t);
       else paintLamp(ctx, state, t);
 
       paintHotspots(ctx, state, input, t);
@@ -282,7 +286,9 @@ export function createRenderer(canvas) {
       paintInventory(ctx, state, input);
       paintDialogue(ctx, state);
       paintMessage(ctx, state);
-      paintTooltip(ctx, state, input);
+      if (!state.flags.journalOpen && !state.flags.morseOpen) paintTooltip(ctx, state, input);
+      if (state.flags.journalOpen) paintJournal(ctx, state, t);
+      if (state.flags.morseOpen) paintMorse(ctx, state, t);
     },
   };
 }

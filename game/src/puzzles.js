@@ -11,6 +11,7 @@ import { sfx } from './audio.js';
 import { ITEMS, KEEPER_LINES, LOOK_LINES, WIN_LINES } from './story.js';
 import { SCENES, SCREENS, giveItem, takeItem, say, note, keeperStage } from './state.js';
 import { tryBoathouseArrival, pourHallOil, pourSpareOil, flareBonus } from './boathousePuzzles.js';
+import { tryChapelArrival, lightLampForSignal } from './chapelPuzzles.js';
 
 /** Pick something up: set its flag, put it in the inventory, say so. */
 function pickUp(state, flag, itemId, line) {
@@ -91,6 +92,10 @@ const USES = {
       } else if (!state.flags.signalLit) {
         sfx.wrong();
         say(state, 'Wren', ['Not yet — the ship needs a light while I climb. Fire the signal flare at the old lantern post on the cliff first.']);
+      } else if (!state.flags.signalSent) {
+        // The lamp burns, but the ship still needs its word: light it now,
+        // and flash SAFE from the lamp before the night is won.
+        lightLampForSignal(state);
       } else {
         lightTheLamp(state);
       }
@@ -224,6 +229,9 @@ const PLAIN = {
 /** Run the arrival action after Wren walks to a hotspot. */
 export function resolveArrival(state, action) {
   if (!action || action.kind !== 'hotspot') return;
+  // The chapel answers its own hotspots, the lamp's signal, and the
+  // logbook — before the boathouse and the tables below get their turn.
+  if (tryChapelArrival(state, action)) return;
   // The boathouse answers its own hotspots (and the flare on the cliff
   // post); anything it does not know falls through to the tables below.
   if (tryBoathouseArrival(state, action)) return;

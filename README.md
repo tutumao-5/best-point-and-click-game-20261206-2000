@@ -24,6 +24,7 @@ desktop Chrome. Click to begin.
 | Look / talk / take | Click a hotspot (gold glints mark what answers back) |
 | Use an item | Click it in the inventory strip, then click something in the world |
 | Advance dialogue | Click anywhere while a line is showing |
+| Read the logbook | Click it in the inventory strip, or press J |
 | Mute | M |
 
 - **The puzzle chain, in story order:** feed the smoked fish to the gull to
@@ -33,9 +34,16 @@ desktop Chrome. Click to begin.
   the sea-chest key, open the chest for the spare oil flask, lash the
   rowboat's loose oar with the tarred rope, and take the signal flare from
   the stern locker → fire the flare at the old lantern post on the cliff →
-  oil the lamp (the hall can only fills it halfway — the spare flask
-  finishes it), wipe the great lens clean, then strike a match.
+  climb the chapel steps: ring the bell three times for Old Maren, take the
+  chapel key, open the little chest for the keeper's logbook, and take the
+  signal mirror from the wall (a clean rag brings its shine back) → oil the
+  lamp (the hall can only fills it halfway — the spare flask finishes it),
+  wipe the great lens clean, then strike a match. The lamp burns — but the
+  ship still needs its word: read the logbook, then click the lamp and flash
+  SAFE in Morse, and the Mary Anning turns for the light.
   A dry wick or a sooty lens will only waste your time.
+- **Old Maren remembers you too:** her greeting changes as you ring the
+  bell, take the key, and read the logbook — and again when the light comes on.
 - **Keeper Bram remembers you:** his greeting changes as you find the key,
   take the oil, clear the beam — and again when the light comes on.
 - **Old Tomas remembers you too:** his greeting changes as you clear the
@@ -52,6 +60,11 @@ desktop Chrome. Click to begin.
 - `game/src/boathouse.js` — the fourth scene: the boathouse, Old Tomas, the rowboat and the sea chest
 - `game/src/boathouseStory.js` — the boathouse's hotspots, items and Tomas's lines
 - `game/src/boathousePuzzles.js` — the boathouse's puzzles, and the lamp's oil (half hall, half spare flask)
+- `game/src/chapel.js` — the fifth scene: the chapel, Old Maren, the bell and the little chest
+- `game/src/chapelStory.js` — the chapel's hotspots, items, and the Morse word SAFE
+- `game/src/chapelPuzzles.js` — the chapel's puzzles, and the lamp's signal
+- `game/src/journal.js` — the keeper's logbook, opened from the inventory strip or with J
+- `game/src/morse.js` — the signal lamp: flash SAFE to the Mary Anning
 - `game/src/config.js` — screen size, storm timer, walk speed, palette
 - `game/src/story.js` — items, hotspots, and every line of dialogue
 - `game/src/state.js` — the whole game in one plain object
